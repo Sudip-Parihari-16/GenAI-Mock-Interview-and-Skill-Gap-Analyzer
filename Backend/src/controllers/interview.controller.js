@@ -89,15 +89,8 @@ async function generateResumePdfController(req, res) {
     try {
         const { interviewReportId } = req.params
 
-<<<<<<< HEAD
-        const interviewReport = await interviewReportModel.findOne({
-            _id: interviewReportId,
-            user: req.user.id,
-        });
-=======
         // user check: people can only download their own resume
         const interviewReport = await interviewReportModel.findOne({ _id: interviewReportId, user: req.user.id })
->>>>>>> upstream/main
 
         if (!interviewReport) {
             return res.status(404).json({ message: "Interview report not found." })
