@@ -1,43 +1,39 @@
-const {Router} = require('express');
-const authController = require('../controllers/auth.controller');
-const authMiddleware = require('../middlewares/auth.middleware');
-const authRouter = Router();
+const { Router } = require('express')
+const authController = require("../controllers/auth.controller")
+const authMiddleware = require("../middlewares/auth.middleware")
 
+const authRouter = Router()
 
 /**
  * @route POST /api/auth/register
- * @desc Register a new user
+ * @description Register a new user
  * @access Public
  */
-authRouter.post('/register', authController.registerUserController);
-    // Implementation for user registration
-/**
- * @route POST /api/auth/login
- * @desc Login a user with email and password
- * @access Public
- */
-
-
-authRouter.post('/login', authController.loginUserController);
-
+authRouter.post("/register", authController.registerUserController)
 
 
 /**
- * @route get /api/auth/logout
- * @description clear the token from the client side and add it to the blacklist
+ * @route POST /api/auth/login
+ * @description login user with email and password
+ * @access Public
+ */
+authRouter.post("/login", authController.loginUserController)
+
+
+/**
+ * @route GET /api/auth/logout
+ * @description clear token from user cookie and add the token in blacklist
  * @access public
  */
+authRouter.get("/logout", authController.logoutUserController)
 
 
-
-authRouter.get('/logout', authController.logoutUserController);
-
-
-/*
-    * @route get /api/auth/get-me
-    * @description Get the currently logged-in user's information
-    * @access Private
+/**
+ * @route GET /api/auth/get-me
+ * @description get the current logged in user details
+ * @access private
  */
-authRouter.get('/get-me', authMiddleware.authUser, authController.getMeController);
+authRouter.get("/get-me", authMiddleware.authUser, authController.getMeController)
+
 
 module.exports = authRouter

@@ -22,7 +22,7 @@ const interviewReportSchema = z.object({
     })).describe("Behavioral questions that can be asked in the interview along with their intention and how to answer them"),
     skillGaps: z.array(z.object({
         skill: z.string().describe("The skill which the candidate is lacking"),
-        severity: z.enum(["low", "medium", "high"]).describe("The severity of this skill gap, i.e. how important is this skill for the job and how much it can impact the candidate's chances")
+        severity: z.enum([ "low", "medium", "high" ]).describe("The severity of this skill gap, i.e. how important is this skill for the job and how much it can impact the candidate's chances")
     })).describe("List of skill gaps in the candidate's profile along with their severity"),
     preparationPlan: z.array(z.object({
         day: z.number().describe("The day number in the preparation plan, starting from 1"),
@@ -35,55 +35,20 @@ const interviewReportSchema = z.object({
 async function generateInterviewReport({ resume, selfDescription, jobDescription }) {
 
 
-    const prompt = `
-Generate a detailed interview report for the candidate based on the following information.
-
-Resume:
-${resume}
-
-Self Description:
-${selfDescription}
-
-Job Description:
-${jobDescription}
-
-
-
-Instructions:
-
-- Give a match score between 0 and 100.
-- Generate EXACTLY 5 technical interview questions.
-- Every technical question must include:
-  - question
-  - intention
-  - answer
-- Generate EXACTLY 5 behavioral interview questions.
-- Every behavioral question must include:
-  - question
-  - intention
-  - answer
-- Identify all important skill gaps.
-- Every skill gap must have severity: low, medium, or high.
-- Generate EXACTLY a 7-day preparation plan.
-- The preparation plan must include Day 1 through Day 7.
-- Every day must have one focus.
-- Every day must contain at least 3 practical tasks.
-- Make the preparation plan realistic for the given job description.
-- Return ONLY valid JSON.
-- Do not return markdown.
-- Do not include explanations.
-- The response must exactly match the provided JSON schema.
-`;
+    const prompt = `Generate an interview report for a candidate with the following details:
+                        Resume: ${resume}
+                        Self Description: ${selfDescription}
+                        Job Description: ${jobDescription}
+`
 
     const response = await ai.models.generateContent({
-        model: "gemini-3.1-flash-lite",
+        model: "gemini-3-flash-preview",
         contents: prompt,
         config: {
             responseMimeType: "application/json",
             responseSchema: zodToJsonSchema(interviewReportSchema),
         }
-    });
-        console.log(response.text);
+    })
 
     return JSON.parse(response.text)
 
@@ -134,7 +99,7 @@ async function generateResumePdf({ resume, selfDescription, jobDescription }) {
                     `
 
     const response = await ai.models.generateContent({
-        model: "gemini-3.1-flash-lite",
+        model: "gemini-3-flash-preview",
         contents: prompt,
         config: {
             responseMimeType: "application/json",

@@ -7,7 +7,11 @@ const baseURL = import.meta.env.VITE_API_URL || (
 )
 
 const api = axios.create({
+<<<<<<< HEAD
     baseURL,
+=======
+    baseURL: "http://localhost:3000",
+>>>>>>> upstream/main
     withCredentials: true
 })
 
