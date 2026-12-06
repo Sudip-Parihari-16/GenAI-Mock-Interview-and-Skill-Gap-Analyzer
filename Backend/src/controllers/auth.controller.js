@@ -2,6 +2,11 @@ const userModel = require("../models/user.model");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const tokenBlacklistModel = require("../models/blacklist.model");
+const authCookieOptions = {
+    httpOnly: true,
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    secure: process.env.NODE_ENV === "production",
+};
 /**
  * @name registerUserController
  * @description Controller to handle user registration
@@ -47,9 +52,7 @@ async function registerUserController(req, res) {
             }
         );
 
-        res.cookie("token", token, {
-            httpOnly: true,
-        });
+        res.cookie("token", token, authCookieOptions);
 
         return res.status(201).json({
             message: "User registered successfully",
@@ -114,9 +117,7 @@ async function loginUserController(req, res) {
             }
         );
 
-        res.cookie("token", token, {
-            httpOnly: true,
-        });
+        res.cookie("token", token, authCookieOptions);
 
         return res.status(200).json({
             message: "User logged in successfully",
@@ -149,7 +150,7 @@ async function logoutUserController(req, res) {
         console.log("Saved in blacklist");
     }
 
-    res.clearCookie("token");
+    res.clearCookie("token", authCookieOptions);
 
     res.status(200).json({
         message: "User logged out successfully"
@@ -178,7 +179,11 @@ async function logoutUserController(req, res) {
 async function getMeController(req, res){
     const user = await userModel.findById(req.user.id);
 
-   res.status(200).json({
+    if (!user) {
+        return res.status(404).json({ message: "User not found" });
+    }
+
+    res.status(200).json({
     message: "User information retrieved successfully",
     user:{
         id: user._id,
