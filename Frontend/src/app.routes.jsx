@@ -8,6 +8,13 @@ import Interview from "./features/interview/pages/interview";
 
 export const router = createBrowserRouter([
     {
+<<<<<<< HEAD
+        path: "/register",
+        element: <Register />
+    },
+    {
+=======
+>>>>>>> upstream/main
         path: "/login",
         element: <Login />
     },
